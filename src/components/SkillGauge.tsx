@@ -1,9 +1,14 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
 
 export function SkillGauge({ name, level }: { name: string; level: number }) {
   const clamped = Math.max(0, Math.min(100, level));
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    setVisible(true);
+  }, []);
 
   return (
     <div>
@@ -12,12 +17,9 @@ export function SkillGauge({ name, level }: { name: string; level: number }) {
         <span className="font-mono text-[0.78rem] text-text-muted">{clamped}%</span>
       </div>
       <div className="h-[6px] w-full overflow-hidden rounded-full bg-cream-2">
-        <motion.div
-          initial={{ width: 0 }}
-          whileInView={{ width: `${clamped}%` }}
-          viewport={{ once: true, margin: "-40px" }}
-          transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-          className="h-full rounded-full bg-yellow"
+        <div
+          style={{ width: visible ? `${clamped}%` : "0%" }}
+          className="h-full rounded-full bg-yellow transition-[width] duration-[900ms] ease-out"
         />
       </div>
     </div>
