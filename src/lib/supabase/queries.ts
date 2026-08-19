@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import type {
   Experience,
+  Post,
   Profile,
   Project,
   ProjectImage,
@@ -41,6 +42,16 @@ export async function getProjects(): Promise<ProjectWithImages[]> {
     .eq("published", true)
     .order("order", { ascending: true });
   return (data ?? []) as ProjectWithImages[];
+}
+
+export async function getPosts(): Promise<Post[]> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("posts")
+    .select("*")
+    .eq("published", true)
+    .order("order", { ascending: true });
+  return data ?? [];
 }
 
 export async function getProjectBySlug(

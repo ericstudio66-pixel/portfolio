@@ -11,8 +11,9 @@ export default async function ProjectDetailPage(
 
   if (!project) notFound();
 
-  const images = [...project.project_images].sort((a, b) => a.order - b.order);
-  const [cover, ...gallery] = images;
+  const sorted = [...project.project_images].sort((a, b) => a.order - b.order);
+  const [cover, ...gallery] = sorted.filter((f) => f.file_type !== "pdf");
+  const documents = sorted.filter((f) => f.file_type === "pdf");
 
   return (
     <>
@@ -74,6 +75,30 @@ export default async function ProjectDetailPage(
               </RevealItem>
             ))}
           </RevealGroup>
+        )}
+
+        {documents.length > 0 && (
+          <Reveal className="mt-14 border-t border-line pt-10">
+            <h2 className="mb-4 text-[1.2rem]">Documents</h2>
+            <ul className="space-y-2">
+              {documents.map((doc) => (
+                <li key={doc.id}>
+                  <a
+                    href={doc.url}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="inline-flex items-center gap-2 text-navy hover:text-yellow-dark"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <path d="M14 2v6h6" />
+                    </svg>
+                    {doc.caption || "Voir le PDF"}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         )}
       </div>
     </>

@@ -25,7 +25,22 @@ export function ImageManager({
           {images.map((image) => (
             <div key={image.id} className="group relative overflow-hidden rounded-[2px] border border-line">
               <div className="relative aspect-[4/3] w-full">
-                <Image src={image.url} alt={image.caption ?? ""} fill className="object-cover" />
+                {image.file_type === "pdf" ? (
+                  <a
+                    href={image.url}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="flex h-full w-full flex-col items-center justify-center gap-2 bg-cream-2 text-text-muted"
+                  >
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <path d="M14 2v6h6" />
+                    </svg>
+                    <span className="text-[0.72rem] uppercase tracking-[0.08em]">PDF</span>
+                  </a>
+                ) : (
+                  <Image src={image.url} alt={image.caption ?? ""} fill className="object-cover" />
+                )}
               </div>
               <button
                 onClick={() => deleteProjectImage(image.id, projectId)}
@@ -49,7 +64,7 @@ export function ImageManager({
           if (file && file.size > MAX_FILE_SIZE) {
             e.preventDefault();
             setSizeError(
-              `Cette image fait ${(file.size / 1024 / 1024).toFixed(1)} Mo — la limite est de 4 Mo. Compresse-la (par ex. avec Squoosh ou Aperçu > Exporter) avant de réessayer.`,
+              `Ce fichier fait ${(file.size / 1024 / 1024).toFixed(1)} Mo — la limite est de 4 Mo. Compresse-le avant de réessayer.`,
             );
             return;
           }
@@ -60,9 +75,9 @@ export function ImageManager({
         <input type="hidden" name="project_id" value={projectId} />
         <div>
           <label className="mb-1.5 block text-[0.72rem] uppercase tracking-[0.08em] text-text-muted">
-            Image (4 Mo max)
+            Image ou PDF (4 Mo max)
           </label>
-          <input name="file" type="file" accept="image/*" required />
+          <input name="file" type="file" accept="image/*,application/pdf" required />
         </div>
         <div>
           <label className="mb-1.5 block text-[0.72rem] uppercase tracking-[0.08em] text-text-muted">
@@ -74,7 +89,7 @@ export function ImageManager({
           />
         </div>
         <Button type="submit" disabled={pending}>
-          {pending ? "Envoi…" : "Ajouter l'image"}
+          {pending ? "Envoi…" : "Ajouter"}
         </Button>
       </form>
       {sizeError && <p className="mt-2 text-[0.85rem] text-red-600">{sizeError}</p>}

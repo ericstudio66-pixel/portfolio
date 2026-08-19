@@ -1,4 +1,20 @@
-export function Logo({ className = "h-7 w-9" }: { className?: string }) {
+import Image from "next/image";
+
+export function Logo({
+  className = "h-7 w-9",
+  src,
+}: {
+  className?: string;
+  src?: string | null;
+}) {
+  if (src) {
+    return (
+      <span className={`relative inline-block ${className}`}>
+        <Image src={src} alt="Logo" fill className="object-contain" />
+      </span>
+    );
+  }
+
   return (
     <svg
       viewBox="0 0 120 90"

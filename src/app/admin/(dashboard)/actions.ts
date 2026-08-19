@@ -27,6 +27,17 @@ function parseLanguages(value: FormDataEntryValue | null) {
   });
 }
 
+function parseSocialLinks(value: FormDataEntryValue | null) {
+  return parseList(value).map((line) => {
+    const [platform, ...rest] = line.split(",").map((v) => v.trim());
+    return { platform, url: rest.join(",").trim() };
+  });
+}
+
+function sanitizedExtension(filename: string, fallback = "jpg") {
+  return filename.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || fallback;
+}
+
 // --- Profile ---
 
 export async function updateProfile(_prevState: unknown, formData: FormData) {
@@ -44,6 +55,7 @@ export async function updateProfile(_prevState: unknown, formData: FormData) {
     skills_soft: parseList(formData.get("skills_soft")),
     languages: parseLanguages(formData.get("languages")),
     cv_url: String(formData.get("cv_url") ?? "") || null,
+    social_links: parseSocialLinks(formData.get("social_links")),
   };
 
   const { data: existing } = await supabase.from("profile").select("id").limit(1).maybeSingle();
@@ -51,6 +63,33 @@ export async function updateProfile(_prevState: unknown, formData: FormData) {
   const { error } = existing
     ? await supabase.from("profile").update(payload).eq("id", existing.id)
     : await supabase.from("profile").insert(payload);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/profile");
+  return { error: null, success: true };
+}
+
+export async function uploadLogo(_prevState: unknown, formData: FormData) {
+  const supabase = await requireUser();
+
+  const file = formData.get("file") as File | null;
+  if (!file || file.size === 0) return { error: "Choisis une image." };
+  if (file.size > 4 * 1024 * 1024) return { error: "Le logo doit faire moins de 4 Mo." };
+
+  const path = `site/logo-${crypto.randomUUID()}.${sanitizedExtension(file.name, "png")}`;
+  const { error: uploadError } = await supabase.storage.from("project-images").upload(path, file);
+  if (uploadError) return { error: uploadError.message };
+
+  const {
+    data: { publicUrl },
+  } = supabase.storage.from("project-images").getPublicUrl(path);
+
+  const { data: existing } = await supabase.from("profile").select("id").limit(1).maybeSingle();
+  const { error } = existing
+    ? await supabase.from("profile").update({ logo_url: publicUrl }).eq("id", existing.id)
+    : await supabase.from("profile").insert({ name: "Eric Towanou", contact_email: "", logo_url: publicUrl });
 
   if (error) return { error: error.message };
 
@@ -170,9 +209,10 @@ export async function addProjectImage(_prevState: unknown, formData: FormData) {
   const projectId = String(formData.get("project_id") ?? "");
   const file = formData.get("file") as File | null;
 
-  if (!file || file.size === 0) return { error: "Choisis une image." };
+  if (!file || file.size === 0) return { error: "Choisis un fichier." };
 
-  const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const isPdf = file.type === "application/pdf";
+  const extension = sanitizedExtension(file.name, isPdf ? "pdf" : "jpg");
   const path = `${projectId}/${crypto.randomUUID()}.${extension}`;
   const { error: uploadError } = await supabase.storage
     .from("project-images")
@@ -189,6 +229,7 @@ export async function addProjectImage(_prevState: unknown, formData: FormData) {
     url: publicUrl,
     caption: String(formData.get("caption") ?? "") || null,
     order: Number(formData.get("order") ?? 0),
+    file_type: isPdf ? "pdf" : "image",
   });
 
   if (error) return { error: error.message };
@@ -203,4 +244,51 @@ export async function deleteProjectImage(id: string, projectId: string) {
   await supabase.from("project_images").delete().eq("id", id);
   revalidatePath(`/admin/projects/${projectId}`);
   revalidatePath("/projets");
+}
+
+// --- Posts ---
+
+export async function upsertPost(_prevState: unknown, formData: FormData) {
+  const supabase = await requireUser();
+
+  const id = String(formData.get("id") ?? "");
+  let coverUrl = String(formData.get("existing_cover_url") ?? "") || null;
+
+  const file = formData.get("file") as File | null;
+  if (file && file.size > 0) {
+    if (file.size > 4 * 1024 * 1024) return { error: "L'image doit faire moins de 4 Mo." };
+    const path = `posts/${crypto.randomUUID()}.${sanitizedExtension(file.name)}`;
+    const { error: uploadError } = await supabase.storage.from("project-images").upload(path, file);
+    if (uploadError) return { error: uploadError.message };
+    const {
+      data: { publicUrl },
+    } = supabase.storage.from("project-images").getPublicUrl(path);
+    coverUrl = publicUrl;
+  }
+
+  const payload = {
+    title: String(formData.get("title") ?? ""),
+    excerpt: String(formData.get("excerpt") ?? "") || null,
+    link_url: String(formData.get("link_url") ?? "") || null,
+    order: Number(formData.get("order") ?? 0),
+    published: formData.get("published") === "on",
+    cover_url: coverUrl,
+  };
+
+  const { error } = id
+    ? await supabase.from("posts").update(payload).eq("id", id)
+    : await supabase.from("posts").insert(payload);
+
+  if (error) return { error: error.message };
+
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/posts");
+  redirect("/admin/posts");
+}
+
+export async function deletePost(id: string) {
+  const supabase = await requireUser();
+  await supabase.from("posts").delete().eq("id", id);
+  revalidatePath("/", "layout");
+  revalidatePath("/admin/posts");
 }

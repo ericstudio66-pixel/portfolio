@@ -7,6 +7,7 @@ const NAV = [
   { href: "/admin/projects", label: "Projets" },
   { href: "/admin/experiences", label: "Expériences" },
   { href: "/admin/workshops", label: "Workshops" },
+  { href: "/admin/posts", label: "Actus" },
 ];
 
 export default function DashboardLayout({

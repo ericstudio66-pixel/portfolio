@@ -1,9 +1,10 @@
 import { Hero } from "@/components/Hero";
 import { DiscoverList } from "@/components/DiscoverList";
 import { ProjectCard } from "@/components/ProjectCard";
+import { PostCard } from "@/components/PostCard";
 import { SkillGauge } from "@/components/SkillGauge";
 import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
-import { getProfile, getProjects } from "@/lib/supabase/queries";
+import { getPosts, getProfile, getProjects } from "@/lib/supabase/queries";
 
 const DEFAULT_SOFTWARE = [
   { name: "ArchiCAD", level: 85 },
@@ -12,7 +13,7 @@ const DEFAULT_SOFTWARE = [
 ];
 
 export default async function HomePage() {
-  const [profile, projects] = await Promise.all([getProfile(), getProjects()]);
+  const [profile, projects, posts] = await Promise.all([getProfile(), getProjects(), getPosts()]);
 
   const name = profile?.name ?? "Eric Towanou";
   const tagline = profile?.tagline ?? "Architecture, Urbanisme, Design.";
@@ -64,6 +65,23 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {posts.length > 0 && (
+        <section className="px-6 py-20 sm:px-10">
+          <div className="mx-auto max-w-[1200px]">
+            <Reveal className="mb-10">
+              <h2 className="text-[1.9rem]">Actualités</h2>
+            </Reveal>
+            <RevealGroup className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+              {posts.map((post) => (
+                <RevealItem key={post.id}>
+                  <PostCard post={post} />
+                </RevealItem>
+              ))}
+            </RevealGroup>
+          </div>
+        </section>
+      )}
 
       <section className="px-6 py-20 sm:px-10">
         <div className="mx-auto max-w-[1200px]">

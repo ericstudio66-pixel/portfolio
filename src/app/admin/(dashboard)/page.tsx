@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { getExperiences, getProfile, getProjects, getWorkshops } from "@/lib/supabase/queries";
+import { getExperiences, getPosts, getProfile, getProjects, getWorkshops } from "@/lib/supabase/queries";
 
 export default async function AdminOverviewPage() {
-  const [profile, projects, experiences, workshops] = await Promise.all([
+  const [profile, projects, experiences, workshops, posts] = await Promise.all([
     getProfile(),
     getProjects(),
     getExperiences(),
     getWorkshops(),
+    getPosts(),
   ]);
 
   const cards = [
@@ -14,6 +15,7 @@ export default async function AdminOverviewPage() {
     { href: "/admin/projects", label: "Projets", value: `${projects.length} publié(s)` },
     { href: "/admin/experiences", label: "Expériences", value: `${experiences.length}` },
     { href: "/admin/workshops", label: "Workshops", value: `${workshops.length}` },
+    { href: "/admin/posts", label: "Actus", value: `${posts.length} publiée(s)` },
   ];
 
   return (

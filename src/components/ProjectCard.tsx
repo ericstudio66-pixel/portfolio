@@ -3,7 +3,9 @@ import Link from "next/link";
 import type { ProjectWithImages } from "@/lib/supabase/queries";
 
 export function ProjectCard({ project }: { project: ProjectWithImages }) {
-  const cover = [...project.project_images].sort((a, b) => a.order - b.order)[0];
+  const cover = [...project.project_images]
+    .filter((img) => img.file_type !== "pdf")
+    .sort((a, b) => a.order - b.order)[0];
 
   return (
     <Link href={`/projets/${project.slug}`} className="group block max-w-[420px]">

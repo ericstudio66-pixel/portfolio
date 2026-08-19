@@ -65,6 +65,18 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
       </div>
       <div>
         <label className={labelClass}>
+          Réseaux sociaux — un par ligne, format &quot;Nom, URL&quot;
+        </label>
+        <textarea
+          name="social_links"
+          defaultValue={profile?.social_links?.map((s) => `${s.platform}, ${s.url}`).join("\n")}
+          rows={3}
+          placeholder={"Instagram, https://instagram.com/...\nLinkedIn, https://linkedin.com/in/..."}
+          className={inputClass}
+        />
+      </div>
+      <div>
+        <label className={labelClass}>
           Logiciels — un par ligne, format &quot;Nom, niveau%&quot; (contrôle la jauge affichée sur le site)
         </label>
         <textarea

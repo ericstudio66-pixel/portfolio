@@ -12,7 +12,7 @@ const NAV = [
   { href: "/contact", label: "Contact" },
 ];
 
-export function Header() {
+export function Header({ logoUrl }: { logoUrl?: string | null }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export function Header() {
       <header className="sticky top-0 z-50 border-b border-line bg-white">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-5 sm:px-10">
           <Link href="/" className="flex items-center gap-6 text-navy" onClick={() => setOpen(false)}>
-            <Logo className="h-6 w-9" />
+            <Logo className="h-6 w-9" src={logoUrl} />
             <span className="hidden font-heading text-[0.8rem] font-semibold uppercase tracking-[0.14em] sm:inline">
               Architecture, Urbanisme, Design.
             </span>

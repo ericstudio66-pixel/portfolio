@@ -11,6 +11,18 @@ export type Profile = {
   skills_soft: string[];
   languages: { name: string; level: number }[];
   cv_url: string | null;
+  logo_url: string | null;
+  social_links: { platform: string; url: string }[];
+};
+
+export type Post = {
+  id: string;
+  title: string;
+  excerpt: string | null;
+  cover_url: string | null;
+  link_url: string | null;
+  order: number;
+  published: boolean;
 };
 
 export type Experience = {
@@ -53,4 +65,5 @@ export type ProjectImage = {
   url: string;
   caption: string | null;
   order: number;
+  file_type: "image" | "pdf";
 };
