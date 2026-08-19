@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { addProjectImage, deleteProjectImage } from "../../actions";
 import { Button } from "@/components/Button";
 import type { ProjectImage } from "@/lib/supabase/types";
+
+const MAX_FILE_SIZE = 4 * 1024 * 1024;
 
 export function ImageManager({
   projectId,
@@ -14,6 +16,7 @@ export function ImageManager({
   images: ProjectImage[];
 }) {
   const [state, formAction, pending] = useActionState(addProjectImage, null);
+  const [sizeError, setSizeError] = useState<string | null>(null);
 
   return (
     <div>
@@ -38,11 +41,26 @@ export function ImageManager({
         </div>
       )}
 
-      <form action={formAction} className="flex flex-wrap items-end gap-3 rounded-[2px] border border-line bg-white p-4">
+      <form
+        action={formAction}
+        onSubmit={(e) => {
+          const input = e.currentTarget.elements.namedItem("file") as HTMLInputElement;
+          const file = input?.files?.[0];
+          if (file && file.size > MAX_FILE_SIZE) {
+            e.preventDefault();
+            setSizeError(
+              `Cette image fait ${(file.size / 1024 / 1024).toFixed(1)} Mo — la limite est de 4 Mo. Compresse-la (par ex. avec Squoosh ou Aperçu > Exporter) avant de réessayer.`,
+            );
+            return;
+          }
+          setSizeError(null);
+        }}
+        className="flex flex-wrap items-end gap-3 rounded-[2px] border border-line bg-white p-4"
+      >
         <input type="hidden" name="project_id" value={projectId} />
         <div>
           <label className="mb-1.5 block text-[0.72rem] uppercase tracking-[0.08em] text-text-muted">
-            Image
+            Image (4 Mo max)
           </label>
           <input name="file" type="file" accept="image/*" required />
         </div>
@@ -59,6 +77,7 @@ export function ImageManager({
           {pending ? "Envoi…" : "Ajouter l'image"}
         </Button>
       </form>
+      {sizeError && <p className="mt-2 text-[0.85rem] text-red-600">{sizeError}</p>}
       {state?.error && <p className="mt-2 text-[0.85rem] text-red-600">{state.error}</p>}
     </div>
   );
