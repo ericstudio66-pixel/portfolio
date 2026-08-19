@@ -30,9 +30,7 @@ export async function proxy(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const isAdminRoute = request.nextUrl.pathname.startsWith("/admin");
-  const isAuthRoute =
-    request.nextUrl.pathname === "/admin/login" ||
-    request.nextUrl.pathname === "/admin/setup";
+  const isAuthRoute = request.nextUrl.pathname === "/admin/login";
 
   if (isAdminRoute && !isAuthRoute && !user) {
     const url = request.nextUrl.clone();
