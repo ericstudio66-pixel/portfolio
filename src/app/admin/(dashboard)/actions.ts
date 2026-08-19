@@ -172,7 +172,8 @@ export async function addProjectImage(_prevState: unknown, formData: FormData) {
 
   if (!file || file.size === 0) return { error: "Choisis une image." };
 
-  const path = `${projectId}/${Date.now()}-${file.name}`;
+  const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = `${projectId}/${crypto.randomUUID()}.${extension}`;
   const { error: uploadError } = await supabase.storage
     .from("project-images")
     .upload(path, file);
