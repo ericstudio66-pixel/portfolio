@@ -7,7 +7,7 @@ export type Profile = {
   phone: string | null;
   location: string | null;
   education: string | null;
-  skills_software: string[];
+  skills_software: { name: string; level: number }[];
   skills_soft: string[];
   languages: { name: string; level: number }[];
   cv_url: string | null;

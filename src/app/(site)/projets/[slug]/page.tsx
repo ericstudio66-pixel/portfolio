@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import { Reveal, RevealGroup, RevealItem } from "@/components/Reveal";
 import { getProjectBySlug } from "@/lib/supabase/queries";
 
 export default async function ProjectDetailPage(
@@ -28,6 +29,7 @@ export default async function ProjectDetailPage(
       </div>
 
       <div className="mx-auto max-w-[760px] px-6 py-16 sm:px-10">
+        <Reveal>
         <p className="mb-3 font-heading text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-yellow-dark">
           {project.category}
         </p>
@@ -35,6 +37,7 @@ export default async function ProjectDetailPage(
         <p className="mt-2 text-[1.05rem] text-text-muted">
           {project.location} — {project.year_label}
         </p>
+        </Reveal>
 
         <dl className="mt-10 grid grid-cols-2 gap-y-4 border-y border-line py-6 sm:grid-cols-4">
           <div>
@@ -57,20 +60,20 @@ export default async function ProjectDetailPage(
           </div>
         </dl>
 
-        <div className="mt-10 space-y-5 text-navy-2">
+        <Reveal className="mt-10 space-y-5 text-navy-2">
           {project.body.split("\n\n").map((paragraph, i) => (
             <p key={i}>{paragraph}</p>
           ))}
-        </div>
+        </Reveal>
 
         {gallery.length > 0 && (
-          <div className="mt-14 grid gap-4 sm:grid-cols-2">
+          <RevealGroup className="mt-14 grid gap-4 sm:grid-cols-2">
             {gallery.map((image) => (
-              <div key={image.id} className="relative aspect-[4/3] overflow-hidden rounded-[2px]">
+              <RevealItem key={image.id} className="relative aspect-[4/3] overflow-hidden rounded-[2px]">
                 <Image src={image.url} alt={image.caption ?? ""} fill className="object-cover" />
-              </div>
+              </RevealItem>
             ))}
-          </div>
+          </RevealGroup>
         )}
       </div>
     </>

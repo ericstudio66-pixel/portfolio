@@ -12,7 +12,7 @@ create table if not exists profile (
   phone text,
   location text,
   education text,
-  skills_software text[] not null default '{}',
+  skills_software jsonb not null default '[]',
   skills_soft text[] not null default '{}',
   languages jsonb not null default '[]',
   cv_url text,

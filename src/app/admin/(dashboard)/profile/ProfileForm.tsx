@@ -64,11 +64,16 @@ export function ProfileForm({ profile }: { profile: Profile | null }) {
         <input name="cv_url" defaultValue={profile?.cv_url ?? ""} className={inputClass} />
       </div>
       <div>
-        <label className={labelClass}>Logiciels (un par ligne)</label>
+        <label className={labelClass}>
+          Logiciels — un par ligne, format &quot;Nom, niveau%&quot; (contrôle la jauge affichée sur le site)
+        </label>
         <textarea
           name="skills_software"
-          defaultValue={profile?.skills_software?.join("\n")}
+          defaultValue={profile?.skills_software
+            ?.map((s) => `${s.name}, ${s.level}`)
+            .join("\n")}
           rows={4}
+          placeholder={"ArchiCAD, 85\nSketchUp, 80"}
           className={inputClass}
         />
       </div>

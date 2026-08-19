@@ -1,5 +1,6 @@
 import { PageHeader } from "@/components/PageHeader";
 import { ProjectCard } from "@/components/ProjectCard";
+import { RevealGroup, RevealItem } from "@/components/Reveal";
 import { getProjects } from "@/lib/supabase/queries";
 
 export const metadata = { title: "Projets — Eric Towanou" };
@@ -17,11 +18,13 @@ export default async function ProjetsPage() {
 
       <div className="mx-auto max-w-[1200px] px-6 py-16 sm:px-10">
         {projects.length > 0 ? (
-          <div className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+          <RevealGroup className="grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
             {projects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              <RevealItem key={project.id}>
+                <ProjectCard project={project} />
+              </RevealItem>
             ))}
-          </div>
+          </RevealGroup>
         ) : (
           <p className="text-text-muted">
             Les projets seront bientôt disponibles ici — à ajouter depuis le dashboard.

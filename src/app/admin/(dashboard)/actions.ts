@@ -40,7 +40,7 @@ export async function updateProfile(_prevState: unknown, formData: FormData) {
     phone: String(formData.get("phone") ?? "") || null,
     location: String(formData.get("location") ?? "") || null,
     education: String(formData.get("education") ?? "") || null,
-    skills_software: parseList(formData.get("skills_software")),
+    skills_software: parseLanguages(formData.get("skills_software")),
     skills_soft: parseList(formData.get("skills_soft")),
     languages: parseLanguages(formData.get("languages")),
     cv_url: String(formData.get("cv_url") ?? "") || null,

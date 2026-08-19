@@ -9,7 +9,7 @@ values (
   '+33 6 69 10 07 72',
   '78170 La Celle Saint-Cloud',
   'ENSAPLV — École Nationale Supérieure d''Architecture de Paris-La Villette, Paris (75019). Septembre 2020 – 2026.',
-  array['ArchiCAD', 'SketchUp', 'InDesign', 'Photoshop'],
+  '[{"name":"ArchiCAD","level":85},{"name":"SketchUp","level":80},{"name":"InDesign","level":75},{"name":"Photoshop","level":70}]'::jsonb,
   array['Travail d''équipe', 'Initiative', 'Résolution de problèmes'],
   '[{"name":"Français","level":100},{"name":"Anglais","level":75},{"name":"Espagnol","level":75}]'::jsonb
 );
